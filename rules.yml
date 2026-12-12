@@ -1,0 +1,6 @@
+rules:
+- {id: redos-nested-quantifier, languages: [java], severity: ERROR, message: Nested quantifier regex, patterns: [{pattern: Pattern.compile("$R")}, {metavariable-regex: {metavariable: $R, regex: '.*\+\)\+.*'}}]}
+- {id: reader-not-closed-safely, languages: [java], severity: WARNING, message: Use try-with-resources, patterns: [{pattern: "BufferedReader $R = new BufferedReader(...);"}, {pattern-not-inside: "try (BufferedReader $X = new BufferedReader(...)) { ... }"}]}
+- {id: weak-prng, languages: [cpp], severity: ERROR, message: rand/srand is predictable, pattern-either: [{pattern: rand()}, {pattern: srand(...)}]}
+- {id: shell-exec, languages: [cpp], severity: ERROR, message: Shell command execution, pattern: system(...)}
+- {id: predictable-file-open, languages: [cpp], severity: WARNING, message: fopen follows symlinks, pattern: "fopen($P, \"w\")"}

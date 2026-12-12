@@ -1,0 +1,111 @@
+<!doctype html><meta charset="utf-8"><title>Group 4 LogiSupply</title><style>body{font:16px sans-serif;max-width:900px;margin:auto;padding:16px}pre{background:#f2f2f2;padding:10px;overflow:auto}</style><h1>LogiSupply Security Fixes: Group 4, CIA's Finest</h1><h2>1. Regular Expression DoS (ReDoS)</h2><p>POST /inventory/search validates SKUs with ^([a-zA-Z0-9]+)+$ (CWE-1333). <b>Fix:</b> Cap input at 64 characters and use a single bounded quantifier.</p><details><summary>Search.java</summary><h4>Vulnerable</h4><pre>import java.util.regex.Pattern;
+public class Search {                       // Flaw 1: ReDoS
+  static final Pattern SKU = Pattern.compile(&quot;^([a-zA-Z0-9]+)+$&quot;);
+  public static boolean valid(String s) { return SKU.matcher(s).matches(); }
+}</pre><h4>Secure</h4><pre>import java.util.regex.Pattern;
+public class Search {                       // Fix 1: length limit + linear regex
+  static final Pattern SKU = Pattern.compile(&quot;^[a-zA-Z0-9]{1,64}$&quot;);
+  public static boolean valid(String s) {
+    return s != null &amp;&amp; s.length() &lt;= 64 &amp;&amp; SKU.matcher(s).matches();
+  }
+}</pre></details><h2>2. Weak PRNG for session keys</h2><p>Keys and reset tokens come from rand() seeded with time(NULL) (CWE-338). <b>Fix:</b> Read 32 bytes from the operating system CSPRNG with getrandom() and fail closed on error.</p><details><summary>session_key.cpp</summary><h4>Vulnerable</h4><pre>#include &lt;cstdlib&gt;
+#include &lt;ctime&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+int main() {                                // Flaw 2: predictable PRNG
+  srand(time(NULL));
+  std::string k;
+  for (int i = 0; i &lt; 32; i++) k += &quot;0123456789abcdef&quot;[rand() % 16];
+  std::cout &lt;&lt; k &lt;&lt; &quot;\n&quot;;
+}</pre><h4>Secure</h4><pre>#include &lt;sys/random.h&gt;
+#include &lt;cstdio&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+int main() {                                // Fix 2: OS CSPRNG, 256-bit key
+  unsigned char b[32];
+  if (getrandom(b, sizeof b, 0) != (ssize_t)sizeof b) return 1;  // fail closed
+  std::string k;
+  for (unsigned char c : b) { k += &quot;0123456789abcdef&quot;[c &gt;&gt; 4]; k += &quot;0123456789abcdef&quot;[c &amp; 15]; }
+  std::cout &lt;&lt; k &lt;&lt; &quot;\n&quot;;
+}</pre></details><h2>3. Resource leaks in streams</h2><p>InventoryDAO.java and Export.cpp open resources without guaranteed release (CWE-772). <b>Fix:</b> Java try-with-resources; C++ RAII with std::unique_ptr.</p><details><summary>InventoryDAO.java</summary><h4>Vulnerable</h4><pre>import java.io.*;
+public class InventoryDAO {                 // Flaw 3: resource leak
+  public static String first(String path) throws IOException {
+    try {
+      BufferedReader r = new BufferedReader(new FileReader(path));
+      String line = r.readLine();
+      r.close();                            // skipped if readLine() throws
+      return line;
+    } catch (IOException e) { throw e; }
+  }
+}</pre><h4>Secure</h4><pre>import java.io.*;
+public class InventoryDAO {                 // Fix 3: try-with-resources
+  public static String first(String path) throws IOException {
+    try (BufferedReader r = new BufferedReader(new FileReader(path))) {
+      return r.readLine();                  // closed on every exit path
+    }
+  }
+}</pre></details><h2>4. Command injection in barcode generation</h2><p>POST /api/v1/barcode/generate passes user text to system() (CWE-78). <b>Fix:</b> Whitelist letters, digits and hyphen, limit length, and run the program with execl() so no shell is involved.</p><details><summary>barcode.cpp</summary><h4>Vulnerable</h4><pre>#include &lt;cstdlib&gt;
+#include &lt;string&gt;
+int main(int argc, char** argv) {           // Flaw 4: command injection
+  if (argc &lt; 2) return 2;
+  std::string cmd = &quot;echo generate &quot; + std::string(argv[1]);
+  return system(cmd.c_str());
+}</pre><h4>Secure</h4><pre>#include &lt;unistd.h&gt;
+#include &lt;sys/wait.h&gt;
+#include &lt;iostream&gt;
+#include &lt;regex&gt;
+#include &lt;string&gt;
+int main(int argc, char** argv) {           // Fix 4: whitelist + no shell
+  if (argc &lt; 2) return 2;
+  std::string in = argv[1];
+  if (in.size() &gt; 48 || !std::regex_match(in, std::regex(&quot;[A-Za-z0-9-]+&quot;)) || in[0] == &#x27;-&#x27;) {
+    std::cerr &lt;&lt; &quot;rejected: invalid barcode\n&quot;; return 1;
+  }
+  pid_t p = fork();
+  if (p &lt; 0) return 1;
+  if (p == 0) { execl(&quot;/bin/echo&quot;, &quot;echo&quot;, &quot;generate&quot;, in.c_str(), (char*)nullptr); _exit(127); }
+  int st = 0; waitpid(p, &amp;st, 0);
+  return WIFEXITED(st) ? WEXITSTATUS(st) : 1;
+}</pre></details><h2>5. Temporary file race condition (TOCTOU / symlink)</h2><p>Exports use the static name /tmp/inventory_export.tmp (CWE-377, CWE-59). <b>Fix:</b> mkstemp() creates a random name atomically with O_EXCL and mode 0600.</p><details><summary>export.cpp</summary><h4>Vulnerable</h4><pre>#include &lt;cstdio&gt;
+int main(int argc, char** argv) {           // Flaws 3 + 5: static temp name, follows symlinks
+  const char* path = argc &gt; 1 ? argv[1] : &quot;/tmp/inventory_export.tmp&quot;;
+  FILE* f = fopen(path, &quot;w&quot;);
+  if (!f) return 1;
+  fputs(&quot;sku,qty\nA100,5\n&quot;, f);
+  fclose(f);
+}</pre><h4>Secure</h4><pre>#include &lt;cstdlib&gt;
+#include &lt;cstdio&gt;
+#include &lt;memory&gt;
+#include &lt;unistd.h&gt;
+int main() {                                // Fixes 3 + 5: mkstemp + RAII
+  char path[] = &quot;/tmp/inventory_export.XXXXXX&quot;;
+  int fd = mkstemp(path);                   // random name, O_EXCL, mode 0600
+  if (fd &lt; 0) return 1;
+  std::unique_ptr&lt;FILE, int(*)(FILE*)&gt; f(fdopen(fd, &quot;w&quot;), fclose);
+  if (!f) { close(fd); unlink(path); return 1; }
+  if (fputs(&quot;sku,qty\nA100,5\n&quot;, f.get()) &lt; 0) { unlink(path); return 1; }
+  puts(path);
+}</pre></details><h2>6. Unauthenticated IoT telemetry</h2><p>POST /iot/v1/telemetry accepts any payload (CWE-306). <b>Fix:</b> Require an HMAC-SHA256 signature over timestamp and body, compare in constant time, reject old or replayed messages. Use TLS and per-device keys in production.</p><details><summary>Telemetry.java</summary><h4>Vulnerable</h4><pre>public class Telemetry {                    // Flaw 6: no authentication
+  public static int handle(String body, String signature, String timestamp) {
+    return 200;                             // accepts anything
+  }
+}</pre><h4>Secure</h4><pre>import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import java.security.MessageDigest;
+import java.util.*;
+public class Telemetry {                    // Fix 6: HMAC-SHA256 + replay protection
+  static final Set&lt;String&gt; seen = new HashSet&lt;&gt;();
+  public static String sign(byte[] key, String ts, String body) throws Exception {
+    Mac m = Mac.getInstance(&quot;HmacSHA256&quot;);
+    m.init(new SecretKeySpec(key, &quot;HmacSHA256&quot;));
+    return HexFormat.of().formatHex(m.doFinal((ts + &quot;.&quot; + body).getBytes(&quot;UTF-8&quot;)));
+  }
+  public static synchronized int handle(byte[] key, String body, String sig, String ts) throws Exception {
+    if (body == null || sig == null || ts == null || body.length() &gt; 4096) return 401;
+    long t;
+    try { t = Long.parseLong(ts); } catch (NumberFormatException e) { return 401; }
+    if (Math.abs(System.currentTimeMillis() / 1000 - t) &gt; 60) return 401;
+    if (!MessageDigest.isEqual(sign(key, ts, body).getBytes(), sig.getBytes())) return 401;
+    return seen.add(sig) ? 200 : 409;       // 409 = replayed message
+  }
+}</pre></details>

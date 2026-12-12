@@ -1,0 +1,30 @@
+== 1 ReDoS
+vulnerable: valid=false ms=162
+ (exit 0)
+secure: valid=false ms=3
+== 2 PRNG (two runs in the same second)
+vulnerable:
+d1b287e53f9abbab21935a28863c8665
+d1b287e53f9abbab21935a28863c8665
+secure:
+20f2f9f106f0ae1208146371332514bf9f75e60fc5b4c7544a2ff53414b40206
+586e0c1f12e24f032265afe03fd97f6f4e95066b244d0e772a367626bc357660
+== 4 Injection
+vulnerable:
+generate 12345
+INJECTED
+secure:
+rejected: invalid barcode
+generate 12345
+== 5 TOCTOU
+vulnerable, victim now:
+sku,qty
+A100,5
+secure creates:
+-rw-------
+/tmp/inventory_export.yfq3pA
+== 6 Telemetry
+unsigned=401 forged=401 tampered=401 valid=200 replay=409
+== 3 Leak (forced read errors)
+vulnerable: leaked handles after 200 failed reads: 200
+secure: leaked handles after 200 failed reads: 0
