@@ -1,14 +1,28 @@
-<!doctype html><meta charset="utf-8"><title>Group 4 LogiSupply</title><style>body{font:16px sans-serif;max-width:900px;margin:auto;padding:16px}pre{background:#f2f2f2;padding:10px;overflow:auto}</style><h1>LogiSupply Security Fixes: Group 4, CIA's Finest</h1><h2>1. Regular Expression DoS (ReDoS)</h2><p>POST /inventory/search validates SKUs with ^([a-zA-Z0-9]+)+$ (CWE-1333). <b>Fix:</b> Cap input at 64 characters and use a single bounded quantifier.</p><details><summary>Search.java</summary><h4>Vulnerable</h4><pre>import java.util.regex.Pattern;
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Group 4 e-Portfolio | TTTN3133</title><style>:root{--bg:#f4f7f6;--c:#fff;--t:#16302b;--a:#0f766e;--p:#e8efed;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1917;--c:#172421;--t:#e3efec;--a:#5eead4;--p:#0b1412;color-scheme:dark}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--t);font:16px/1.6 system-ui,sans-serif}
+nav{position:sticky;top:0;background:var(--c);padding:12px;text-align:center}a{color:var(--a)}nav a{margin:0 10px;text-decoration:none;font-weight:600}
+main{max-width:1100px;margin:auto;padding:16px}h1{font-size:2.6rem;color:var(--a);margin:32px 0 4px}h2{margin-top:44px;border-left:6px solid var(--a);padding-left:10px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.card{background:var(--c);border-radius:14px;padding:18px;border-top:5px solid var(--a);min-width:0}
+.card span,.id{color:var(--a);font-weight:700}h3{font-size:1.05rem}blockquote{margin:0 0 10px;border-left:4px solid var(--a);padding-left:10px}
+pre{background:var(--p);padding:10px;overflow:auto;font-size:12px}table{width:100%;border-collapse:collapse;background:var(--c)}td,th{padding:8px;border:1px solid var(--p);text-align:left}</style>
+<nav><a href="#team">Team</a><a href="#scenario">Scenario</a><a href="#flaws">Fixes</a><a href="#sast">SAST</a><a href="#summary">Summary</a></nav><main>
+<h1>CIA's Finest e-Portfolio</h1><p>TTTN3133 Secure Programming, Group 4<br>Case Study 5: LogiSupply Global IoT Supply Chain &amp; Warehouse Vault<br>Instructor: Ts Dr Nur Hanis Sabrina</p>
+<h2 id="team">Team</h2><div class="grid"><div class="card"><h3>MANIKKAVASAGAN A/L SOMAIAH DEIVARAJAN</h3><p class="id">A211384</p><p><b>Presents</b><br>Introduction, DFD, STRIDE</p><p><b>Contribution</b><br>25%</p></div><div class="card"><h3>WAN ADAM FARISH BIN ABDULLAH</h3><p class="id">A211252</p><p><b>Presents</b><br>Flaw 1, Flaw 5, demo</p><p><b>Contribution</b><br>25%</p></div><div class="card"><h3>SRE HARI A/L VALLYAPPAN</h3><p class="id">A211794</p><p><b>Presents</b><br>Flaw 3, Flaw 4</p><p><b>Contribution</b><br>25%</p></div><div class="card"><h3>MUHAMMAD DARUL TARMIDZI BIN ZUKEFLEY</h3><p class="id">A212423</p><p><b>Presents</b><br>Flaw 2, Flaw 6, SAST</p><p><b>Contribution</b><br>25%</p></div></div>
+<h2 id="scenario">Scenario</h2><p>LogiSupply tracks warehouse stock with barcode readers, IoT devices and C/C++/Java services. This project studies six flaws, using small working samples of each affected component, and shows a secure version.</p>
+<h2 id="flaws">Vulnerabilities and fixes</h2><div class="grid"><div class="card"><span>Flaw 1</span><h3>Regular Expression DoS</h3><p>A nested-quantifier regex allows excessive backtracking on long SKU input.</p><p><b>Fix:</b> Length limit and a single bounded quantifier.</p><p><b>Result:</b> 155 ms before, 1 ms after on JDK 21 (no hang on this JDK).</p><blockquote><b>Key lesson:</b> Regex design and input length both matter.</blockquote><details><summary>Code: Search.java</summary><b>Vulnerable</b><pre>import java.util.regex.Pattern;
 public class Search {                       // Flaw 1: ReDoS
   static final Pattern SKU = Pattern.compile(&quot;^([a-zA-Z0-9]+)+$&quot;);
   public static boolean valid(String s) { return SKU.matcher(s).matches(); }
-}</pre><h4>Secure</h4><pre>import java.util.regex.Pattern;
+}
+</pre><b>Secure</b><pre>import java.util.regex.Pattern;
 public class Search {                       // Fix 1: length limit + linear regex
   static final Pattern SKU = Pattern.compile(&quot;^[a-zA-Z0-9]{1,64}$&quot;);
   public static boolean valid(String s) {
     return s != null &amp;&amp; s.length() &lt;= 64 &amp;&amp; SKU.matcher(s).matches();
   }
-}</pre></details><h2>2. Weak PRNG for session keys</h2><p>Keys and reset tokens come from rand() seeded with time(NULL) (CWE-338). <b>Fix:</b> Read 32 bytes from the operating system CSPRNG with getrandom() and fail closed on error.</p><details><summary>session_key.cpp</summary><h4>Vulnerable</h4><pre>#include &lt;cstdlib&gt;
+}
+</pre></details></div><div class="card"><span>Flaw 2</span><h3>Weak PRNG for Session Keys</h3><p>Keys came from rand() seeded with the current time.</p><p><b>Fix:</b> 32 bytes from getrandom().</p><p><b>Result:</b> Same-second runs gave identical keys before, different keys after.</p><blockquote><b>Key lesson:</b> Security tokens need the operating system CSPRNG.</blockquote><details><summary>Code: session_key.cpp</summary><b>Vulnerable</b><pre>#include &lt;cstdlib&gt;
 #include &lt;ctime&gt;
 #include &lt;iostream&gt;
 #include &lt;string&gt;
@@ -17,7 +31,8 @@ int main() {                                // Flaw 2: predictable PRNG
   std::string k;
   for (int i = 0; i &lt; 32; i++) k += &quot;0123456789abcdef&quot;[rand() % 16];
   std::cout &lt;&lt; k &lt;&lt; &quot;\n&quot;;
-}</pre><h4>Secure</h4><pre>#include &lt;sys/random.h&gt;
+}
+</pre><b>Secure</b><pre>#include &lt;sys/random.h&gt;
 #include &lt;cstdio&gt;
 #include &lt;iostream&gt;
 #include &lt;string&gt;
@@ -27,7 +42,8 @@ int main() {                                // Fix 2: OS CSPRNG, 256-bit key
   std::string k;
   for (unsigned char c : b) { k += &quot;0123456789abcdef&quot;[c &gt;&gt; 4]; k += &quot;0123456789abcdef&quot;[c &amp; 15]; }
   std::cout &lt;&lt; k &lt;&lt; &quot;\n&quot;;
-}</pre></details><h2>3. Resource leaks in streams</h2><p>InventoryDAO.java and Export.cpp open resources without guaranteed release (CWE-772). <b>Fix:</b> Java try-with-resources; C++ RAII with std::unique_ptr.</p><details><summary>InventoryDAO.java</summary><h4>Vulnerable</h4><pre>import java.io.*;
+}
+</pre></details></div><div class="card"><span>Flaw 3</span><h3>Resource Leaks</h3><p>close() was skipped when a read threw an exception.</p><p><b>Fix:</b> try-with-resources.</p><p><b>Result:</b> 200 failed reads: 200 handles left open before, 0 after.</p><blockquote><b>Key lesson:</b> Let the language release resources on every exit path.</blockquote><details><summary>Code: InventoryDAO.java</summary><b>Vulnerable</b><pre>import java.io.*;
 public class InventoryDAO {                 // Flaw 3: resource leak
   public static String first(String path) throws IOException {
     try {
@@ -37,20 +53,23 @@ public class InventoryDAO {                 // Flaw 3: resource leak
       return line;
     } catch (IOException e) { throw e; }
   }
-}</pre><h4>Secure</h4><pre>import java.io.*;
+}
+</pre><b>Secure</b><pre>import java.io.*;
 public class InventoryDAO {                 // Fix 3: try-with-resources
   public static String first(String path) throws IOException {
     try (BufferedReader r = new BufferedReader(new FileReader(path))) {
       return r.readLine();                  // closed on every exit path
     }
   }
-}</pre></details><h2>4. Command injection in barcode generation</h2><p>POST /api/v1/barcode/generate passes user text to system() (CWE-78). <b>Fix:</b> Whitelist letters, digits and hyphen, limit length, and run the program with execl() so no shell is involved.</p><details><summary>barcode.cpp</summary><h4>Vulnerable</h4><pre>#include &lt;cstdlib&gt;
+}
+</pre></details></div><div class="card"><span>Flaw 4</span><h3>Command Injection</h3><p>Barcode text was concatenated into system().</p><p><b>Fix:</b> Whitelist and execl() without a shell.</p><p><b>Result:</b> The injected command ran before and was rejected after.</p><blockquote><b>Key lesson:</b> Never build shell strings from user input.</blockquote><details><summary>Code: barcode.cpp</summary><b>Vulnerable</b><pre>#include &lt;cstdlib&gt;
 #include &lt;string&gt;
 int main(int argc, char** argv) {           // Flaw 4: command injection
   if (argc &lt; 2) return 2;
   std::string cmd = &quot;echo generate &quot; + std::string(argv[1]);
   return system(cmd.c_str());
-}</pre><h4>Secure</h4><pre>#include &lt;unistd.h&gt;
+}
+</pre><b>Secure</b><pre>#include &lt;unistd.h&gt;
 #include &lt;sys/wait.h&gt;
 #include &lt;iostream&gt;
 #include &lt;regex&gt;
@@ -66,14 +85,16 @@ int main(int argc, char** argv) {           // Fix 4: whitelist + no shell
   if (p == 0) { execl(&quot;/bin/echo&quot;, &quot;echo&quot;, &quot;generate&quot;, in.c_str(), (char*)nullptr); _exit(127); }
   int st = 0; waitpid(p, &amp;st, 0);
   return WIFEXITED(st) ? WEXITSTATUS(st) : 1;
-}</pre></details><h2>5. Temporary file race condition (TOCTOU / symlink)</h2><p>Exports use the static name /tmp/inventory_export.tmp (CWE-377, CWE-59). <b>Fix:</b> mkstemp() creates a random name atomically with O_EXCL and mode 0600.</p><details><summary>export.cpp</summary><h4>Vulnerable</h4><pre>#include &lt;cstdio&gt;
+}
+</pre></details></div><div class="card"><span>Flaw 5</span><h3>Temp File Race (TOCTOU)</h3><p>A fixed file name in /tmp could be replaced by a symlink.</p><p><b>Fix:</b> mkstemp() with mode 0600.</p><p><b>Result:</b> A victim file was overwritten before; a new private file is created after.</p><blockquote><b>Key lesson:</b> Create temporary files atomically with random names.</blockquote><details><summary>Code: export.cpp</summary><b>Vulnerable</b><pre>#include &lt;cstdio&gt;
 int main(int argc, char** argv) {           // Flaws 3 + 5: static temp name, follows symlinks
   const char* path = argc &gt; 1 ? argv[1] : &quot;/tmp/inventory_export.tmp&quot;;
   FILE* f = fopen(path, &quot;w&quot;);
   if (!f) return 1;
   fputs(&quot;sku,qty\nA100,5\n&quot;, f);
   fclose(f);
-}</pre><h4>Secure</h4><pre>#include &lt;cstdlib&gt;
+}
+</pre><b>Secure</b><pre>#include &lt;cstdlib&gt;
 #include &lt;cstdio&gt;
 #include &lt;memory&gt;
 #include &lt;unistd.h&gt;
@@ -85,11 +106,13 @@ int main() {                                // Fixes 3 + 5: mkstemp + RAII
   if (!f) { close(fd); unlink(path); return 1; }
   if (fputs(&quot;sku,qty\nA100,5\n&quot;, f.get()) &lt; 0) { unlink(path); return 1; }
   puts(path);
-}</pre></details><h2>6. Unauthenticated IoT telemetry</h2><p>POST /iot/v1/telemetry accepts any payload (CWE-306). <b>Fix:</b> Require an HMAC-SHA256 signature over timestamp and body, compare in constant time, reject old or replayed messages. Use TLS and per-device keys in production.</p><details><summary>Telemetry.java</summary><h4>Vulnerable</h4><pre>public class Telemetry {                    // Flaw 6: no authentication
+}
+</pre></details></div><div class="card"><span>Flaw 6</span><h3>Unauthenticated IoT Telemetry</h3><p>Any payload was accepted.</p><p><b>Fix:</b> HMAC-SHA256, timestamp window and replay check.</p><p><b>Result:</b> Unsigned 401, valid 200, replay 409.</p><blockquote><b>Key lesson:</b> Every device message must prove who sent it.</blockquote><details><summary>Code: Telemetry.java</summary><b>Vulnerable</b><pre>public class Telemetry {                    // Flaw 6: no authentication
   public static int handle(String body, String signature, String timestamp) {
     return 200;                             // accepts anything
   }
-}</pre><h4>Secure</h4><pre>import javax.crypto.Mac;
+}
+</pre><b>Secure</b><pre>import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.security.MessageDigest;
 import java.util.*;
@@ -108,4 +131,9 @@ public class Telemetry {                    // Fix 6: HMAC-SHA256 + replay prote
     if (!MessageDigest.isEqual(sign(key, ts, body).getBytes(), sig.getBytes())) return 401;
     return seen.add(sig) ? 200 : 409;       // 409 = replayed message
   }
-}</pre></details>
+}
+</pre></details></div></div>
+<h2 id="sast">SAST audit</h2><table><tr><th>Scan</th><th>Vulnerable</th><th>Secure</th></tr><tr><td>Semgrep, 5 custom rules</td><td>6</td><td>0</td></tr><tr><td>Semgrep, 113 community rules</td><td>0</td><td>0</td></tr><tr><td>Flawfinder (C/C++)</td><td>3</td><td>3, reviewed as false positives</td></tr></table>
+<p><a href="https://github.com/a211794-prog/tttn3133-logisupply-group4">Source code, rules and logs on GitHub</a></p>
+<h2 id="summary">Summary</h2><p>Validate input, avoid the shell, use the OS random generator, release resources automatically, create temporary files safely and authenticate every device. A clean generic scan alone did not show the code was safe.</p>
+<p><b>Skills:</b> Java, C++, Semgrep, Flawfinder, STRIDE, OWASP Top 10.</p><p><b>AI use:</b> AI (Claude by Anthropic) was used to draft the code, tests, report, slides and this page.</p></main></html>
