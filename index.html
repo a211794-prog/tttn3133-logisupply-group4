@@ -43,7 +43,7 @@ int main() {                                // Fix 2: OS CSPRNG, 256-bit key
   for (unsigned char c : b) { k += &quot;0123456789abcdef&quot;[c &gt;&gt; 4]; k += &quot;0123456789abcdef&quot;[c &amp; 15]; }
   std::cout &lt;&lt; k &lt;&lt; &quot;\n&quot;;
 }
-</pre></details></div><div class="card"><span>Flaw 3</span><h3>Resource Leaks</h3><p>close() was skipped when a read threw an exception.</p><p><b>Fix:</b> try-with-resources.</p><p><b>Result:</b> 200 failed reads: 200 handles left open before, 0 after.</p><blockquote><b>Key lesson:</b> Let the language release resources on every exit path.</blockquote><details><summary>Code: InventoryDAO.java</summary><b>Vulnerable</b><pre>import java.io.*;
+</pre></details></div><div class="card"><span>Flaw 3</span><h3>Resource Leaks</h3><p>close() was skipped when a read threw an exception.</p><p><b>Fix:</b> try-with-resources.</p><p><b>Result:</b> 200 failed reads: 200 handles left open before, 0 after.</p><iframe width="100%" height="200" src="https://www.youtube.com/embed/0zuNtTEbsSo" title="Flaw 3 video" allowfullscreen loading="lazy" style="border:0;border-radius:10px"></iframe><p><a href="https://youtu.be/0zuNtTEbsSo">Watch on YouTube</a></p><blockquote><b>Key lesson:</b> Let the language release resources on every exit path.</blockquote><details><summary>Code: InventoryDAO.java</summary><b>Vulnerable</b><pre>import java.io.*;
 public class InventoryDAO {                 // Flaw 3: resource leak
   public static String first(String path) throws IOException {
     try {
@@ -62,7 +62,7 @@ public class InventoryDAO {                 // Fix 3: try-with-resources
     }
   }
 }
-</pre></details></div><div class="card"><span>Flaw 4</span><h3>Command Injection</h3><p>Barcode text was concatenated into system().</p><p><b>Fix:</b> Whitelist and execl() without a shell.</p><p><b>Result:</b> The injected command ran before and was rejected after.</p><blockquote><b>Key lesson:</b> Never build shell strings from user input.</blockquote><details><summary>Code: barcode.cpp</summary><b>Vulnerable</b><pre>#include &lt;cstdlib&gt;
+</pre></details></div><div class="card"><span>Flaw 4</span><h3>Command Injection</h3><p>Barcode text was concatenated into system().</p><p><b>Fix:</b> Whitelist and execl() without a shell.</p><p><b>Result:</b> The injected command ran before and was rejected after.</p><iframe width="100%" height="200" src="https://www.youtube.com/embed/e_2LHXL7Rww" title="Flaw 4 video" allowfullscreen loading="lazy" style="border:0;border-radius:10px"></iframe><p><a href="https://youtu.be/e_2LHXL7Rww">Watch on YouTube</a></p><blockquote><b>Key lesson:</b> Never build shell strings from user input.</blockquote><details><summary>Code: barcode.cpp</summary><b>Vulnerable</b><pre>#include &lt;cstdlib&gt;
 #include &lt;string&gt;
 int main(int argc, char** argv) {           // Flaw 4: command injection
   if (argc &lt; 2) return 2;
