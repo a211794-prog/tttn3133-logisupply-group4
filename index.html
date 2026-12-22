@@ -1,28 +1,49 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Group 4 e-Portfolio | TTTN3133</title><style>:root{--bg:#f4f7f6;--c:#fff;--t:#16302b;--a:#0f766e;--p:#e8efed;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1917;--c:#172421;--t:#e3efec;--a:#5eead4;--p:#0b1412;color-scheme:dark}}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--t);font:16px/1.6 system-ui,sans-serif}
-nav{position:sticky;top:0;background:var(--c);padding:12px;text-align:center}a{color:var(--a)}nav a{margin:0 10px;text-decoration:none;font-weight:600}
-main{max-width:1100px;margin:auto;padding:16px}h1{font-size:2.6rem;color:var(--a);margin:32px 0 4px}h2{margin-top:44px;border-left:6px solid var(--a);padding-left:10px}
-.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.card{background:var(--c);border-radius:14px;padding:18px;border-top:5px solid var(--a);min-width:0}
-.card span,.id{color:var(--a);font-weight:700}h3{font-size:1.05rem}blockquote{margin:0 0 10px;border-left:4px solid var(--a);padding-left:10px}
-pre{background:var(--p);padding:10px;overflow:auto;font-size:12px}table{width:100%;border-collapse:collapse;background:var(--c)}td,th{padding:8px;border:1px solid var(--p);text-align:left}</style>
-<nav><a href="#team">Team</a><a href="#scenario">Scenario</a><a href="#flaws">Fixes</a><a href="#sast">SAST</a><a href="#summary">Summary</a></nav><main>
-<h1>CIA's Finest e-Portfolio</h1><p>TTTN3133 Secure Programming, Group 4<br>Case Study 5: LogiSupply Global IoT Supply Chain &amp; Warehouse Vault<br>Instructor: Ts Dr Nur Hanis Sabrina</p>
-<h2 id="team">Team</h2><div class="grid"><div class="card"><h3>MANIKKAVASAGAN A/L SOMAIAH DEIVARAJAN</h3><p class="id">A211384</p><p><b>Presents</b><br>Introduction, DFD, STRIDE</p><p><b>Contribution</b><br>25%</p></div><div class="card"><h3>WAN ADAM FARISH BIN ABDULLAH</h3><p class="id">A211252</p><p><b>Presents</b><br>Flaw 1, Flaw 5, demo</p><p><b>Contribution</b><br>25%</p></div><div class="card"><h3>SRE HARI A/L VALLYAPPAN</h3><p class="id">A211794</p><p><b>Presents</b><br>Flaw 3, Flaw 4</p><p><b>Contribution</b><br>25%</p></div><div class="card"><h3>MUHAMMAD DARUL TARMIDZI BIN ZUKEFLEY</h3><p class="id">A212423</p><p><b>Presents</b><br>Flaw 2, Flaw 6, SAST</p><p><b>Contribution</b><br>25%</p></div></div>
-<h2 id="scenario">Scenario</h2><p>LogiSupply tracks warehouse stock with barcode readers, IoT devices and C/C++/Java services. This project studies six flaws, using small working samples of each affected component, and shows a secure version.</p>
-<h2 id="flaws">Vulnerabilities and fixes</h2><div class="grid"><div class="card"><span>Flaw 1</span><h3>Regular Expression DoS</h3><p>A nested-quantifier regex allows excessive backtracking on long SKU input.</p><p><b>Fix:</b> Length limit and a single bounded quantifier.</p><p><b>Result:</b> In our video run on JDK 21, the vulnerable pattern took about 125 ms and the secure one about 2 ms for 5,000 characters. Exact times vary by machine (an earlier run gave 155 ms and 1 ms). JDK 21 did not hang, but other regex engines can behave much worse.</p><iframe width="100%" height="200" src="https://www.youtube.com/embed/CtlCPZxp2ro" title="Flaw 1 video" allowfullscreen loading="lazy" style="border:0;border-radius:10px"></iframe><p><a href="https://youtu.be/CtlCPZxp2ro">Watch on YouTube</a></p><blockquote><b>Key lesson:</b> Regex design and input length both matter.</blockquote><details><summary>Code: Search.java</summary><b>Vulnerable</b><pre>import java.util.regex.Pattern;
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Group 4 e-Portfolio | TTTN3133</title><style>
+:root{--bg:#f3f6f8;--c:#fff;--t:#12262e;--m:#58707a;--a:#0b6e8a;--a2:#e07a1f;--p:#eaf0f3;--b:#d8e2e7;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0d171c;--c:#14232a;--t:#e6f0f3;--m:#9fb5be;--a:#4cc3e0;--a2:#f0a05a;--p:#0b1317;--b:#25373f;color-scheme:dark}}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:70px}body{margin:0;background:var(--bg);color:var(--t);font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif}
+nav{position:sticky;top:0;z-index:5;background:var(--c);border-bottom:1px solid var(--b);display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:10px}
+nav a{color:var(--t);text-decoration:none;font-weight:600;font-size:.92rem;padding:6px 12px;border-radius:20px}nav a:hover{background:var(--p);color:var(--a)}
+.hero{background:linear-gradient(135deg,#073b4c,#0b6e8a 60%,#1c9bb5);color:#fff;padding:64px 20px 56px;text-align:center}
+.hero h1{font-size:clamp(2rem,6vw,3.4rem);margin:0 0 8px}.hero p{margin:4px auto;max-width:720px;opacity:.95}.hero .eyebrow{letter-spacing:.15em;font-size:.8rem;text-transform:uppercase;opacity:.85}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;max-width:900px;margin:28px auto 0}
+.stat{background:rgba(255,255,255,.14);border-radius:14px;padding:14px}.stat b{display:block;font-size:1.9rem}.stat span{font-size:.85rem}
+main{max-width:1180px;margin:auto;padding:8px 18px 50px}h2{font-size:1.6rem;margin:52px 0 6px}h2::after{content:"";display:block;width:56px;height:4px;border-radius:3px;background:var(--a2);margin-top:6px}
+.lead{color:var(--m);max-width:760px}.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.card{background:var(--c);border:1px solid var(--b);border-radius:16px;padding:20px;min-width:0;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.m{text-align:center}.av{width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--a2));color:#fff;font-weight:700;display:grid;place-items:center;margin:0 auto 8px}
+.m h3{font-size:.95rem;margin:6px 0}.mono{font-family:ui-monospace,monospace;color:var(--a);margin:0}.tag{margin:6px 0;font-weight:600}.small{font-size:.85rem;color:var(--m);margin:4px 0}
+.flaw h3{margin:8px 0 12px;font-size:1.2rem}.head{display:flex;gap:6px;flex-wrap:wrap}.badge{background:var(--a);color:#fff;border-radius:20px;padding:2px 12px;font-weight:700;font-size:.85rem}
+.pill{background:var(--p);border-radius:20px;padding:2px 10px;font-size:.8rem}.pill.alt{color:var(--a2);font-weight:600}
+.video{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+dl{margin:10px 0}dt{font-weight:700;color:var(--a);font-size:.82rem;text-transform:uppercase;letter-spacing:.05em;margin-top:10px}dd{margin:2px 0 0}
+details{margin-top:10px;border:1px solid var(--b);border-radius:10px;padding:8px 12px;background:var(--p)}summary{cursor:pointer;font-weight:600}
+.two{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}pre{background:var(--bg);padding:10px;border-radius:8px;overflow:auto;font-size:12px;margin:6px 0}
+table{width:100%;border-collapse:collapse;background:var(--c);border-radius:12px;overflow:hidden}th,td{padding:10px 12px;border:1px solid var(--b);text-align:left}th{background:var(--a);color:#fff}
+.scroll{overflow-x:auto}.btn{display:inline-block;background:var(--a);color:#fff;text-decoration:none;border-radius:24px;padding:9px 20px;font-weight:600;margin:6px 6px 0 0}a{color:var(--a)}
+.quote{border-left:5px solid var(--a2);padding:4px 16px;background:var(--c);border-radius:0 12px 12px 0;margin:12px 0}footer{text-align:center;color:var(--m);padding:26px;border-top:1px solid var(--b)}
+</style>
+<nav><a href="#team">Team</a><a href="#scenario">Scenario</a><a href="#flaws">Fixes</a><a href="#sast">SAST</a><a href="#reflection">Reflection</a><a href="#skills">Skills</a></nav>
+<header class="hero"><p class="eyebrow">TTTN3133 Secure Programming · Group 4</p><h1>CIA's Finest e-Portfolio</h1><p>Case Study 5: LogiSupply Global IoT Supply Chain &amp; Warehouse Vault</p><p>Instructor: Ts Dr Nur Hanis Sabrina</p>
+<div class="stats"><div class="stat"><b>6</b><span>flaws fixed</span></div><div class="stat"><b>6</b><span>demo videos</span></div><div class="stat"><b>4</b><span>team members</span></div><div class="stat"><b>6 → 0</b><span>targeted scan findings</span></div></div></header>
+<main><h2 id="team">Team</h2><div class="grid g4"><div class="card m"><div class="av">MS</div><h3>MANIKKAVASAGAN A/L SOMAIAH DEIVARAJAN</h3><p class="mono">A211384</p><p class="tag">Introduction, DFD, STRIDE</p><p class="small">Contribution: 25%</p></div><div class="card m"><div class="av">WA</div><h3>WAN ADAM FARISH BIN ABDULLAH</h3><p class="mono">A211252</p><p class="tag">Flaw 1, Flaw 5, demo</p><p class="small">Contribution: 25%</p></div><div class="card m"><div class="av">SH</div><h3>SRE HARI A/L VALLYAPPAN</h3><p class="mono">A211794</p><p class="tag">Flaw 3, Flaw 4</p><p class="small">Contribution: 25%</p></div><div class="card m"><div class="av">MD</div><h3>MUHAMMAD DARUL TARMIDZI BIN ZUKEFLEY</h3><p class="mono">A212423</p><p class="tag">Flaw 2, Flaw 6, SAST results</p><p class="small">Contribution: 25%</p></div></div>
+<h2 id="scenario">Scenario</h2><p class="lead">LogiSupply tracks warehouse stock with barcode readers, IoT devices and C/C++/Java services that process bulk orders. This project studies six flaws, reproduces each in a small working sample of the affected component, applies a fix, and tests the result before and after.</p>
+<a class="btn" href="https://github.com/a211794-prog/tttn3133-logisupply-group4">Source code on GitHub</a>
+<h2 id="flaws">Vulnerabilities and fixes</h2><p class="lead">Each card has a demo video by the member who presented it, with the problem, fix, test result and prevention advice.</p><div class="grid"><article class="card flaw"><div class="head"><span class="badge">Flaw 1</span><span class="pill">Input validation</span><span class="pill alt">Denial of Service</span></div><h3>Regular Expression DoS</h3>
+<div class="video"><iframe src="https://www.youtube.com/embed/CtlCPZxp2ro?rel=0" title="Flaw 1 demo video" allowfullscreen loading="lazy"></iframe></div><p class="small"><a href="https://youtu.be/CtlCPZxp2ro">Watch on YouTube</a></p>
+<dl><dt>Problem</dt><dd>A nested-quantifier regex allows excessive backtracking on long SKU input.</dd><dt>Fix</dt><dd>Length limit and a single bounded quantifier.</dd><dt>Result</dt><dd>In our video run on JDK 21, the vulnerable pattern took about 125 ms and the secure one about 2 ms for 5,000 characters. Times vary by machine (an earlier run gave 155 ms and 1 ms). JDK 21 did not hang, but other regex engines can behave much worse.</dd><dt>Why it matters</dt><dd>One request can keep a CPU busy, so a handful of requests can take a service down.</dd><dt>General prevention</dt><dd>Avoid nested quantifiers, cap input length, and prefer linear-time regex engines or timeouts.</dd></dl><details><summary>Search.java: vulnerable vs secure</summary><div class="two"><div><b>Vulnerable</b><pre>import java.util.regex.Pattern;
 public class Search {                       // Flaw 1: ReDoS
   static final Pattern SKU = Pattern.compile(&quot;^([a-zA-Z0-9]+)+$&quot;);
   public static boolean valid(String s) { return SKU.matcher(s).matches(); }
-}
-</pre><b>Secure</b><pre>import java.util.regex.Pattern;
+}</pre></div><div><b>Secure</b><pre>import java.util.regex.Pattern;
 public class Search {                       // Fix 1: length limit + linear regex
   static final Pattern SKU = Pattern.compile(&quot;^[a-zA-Z0-9]{1,64}$&quot;);
   public static boolean valid(String s) {
     return s != null &amp;&amp; s.length() &lt;= 64 &amp;&amp; SKU.matcher(s).matches();
   }
-}
-</pre></details></div><div class="card"><span>Flaw 2</span><h3>Weak PRNG for Session Keys</h3><p>Keys came from rand() seeded with the current time.</p><p><b>Fix:</b> 32 bytes from getrandom().</p><p><b>Result:</b> Same-second runs gave identical keys before, different keys after.</p><iframe width="100%" height="200" src="https://www.youtube.com/embed/BUgq5v6uuX0" title="Flaw 2 video" allowfullscreen loading="lazy" style="border:0;border-radius:10px"></iframe><p><a href="https://youtu.be/BUgq5v6uuX0">Watch on YouTube</a></p><blockquote><b>Key lesson:</b> Security tokens need the operating system CSPRNG.</blockquote><details><summary>Code: session_key.cpp</summary><b>Vulnerable</b><pre>#include &lt;cstdlib&gt;
+}</pre></div></div></details></article><article class="card flaw"><div class="head"><span class="badge">Flaw 2</span><span class="pill">Cryptography</span><span class="pill alt">Spoofing</span></div><h3>Weak PRNG for Session Keys</h3>
+<div class="video"><iframe src="https://www.youtube.com/embed/BUgq5v6uuX0?rel=0" title="Flaw 2 demo video" allowfullscreen loading="lazy"></iframe></div><p class="small"><a href="https://youtu.be/BUgq5v6uuX0">Watch on YouTube</a></p>
+<dl><dt>Problem</dt><dd>Keys came from rand() seeded with the current time.</dd><dt>Fix</dt><dd>32 bytes from the operating system's getrandom().</dd><dt>Result</dt><dd>Same-second runs gave identical keys before and different keys after.</dd><dt>Why it matters</dt><dd>If an attacker can predict a token, they can act as that user.</dd><dt>General prevention</dt><dd>Use a cryptographically secure generator for every key, token and secret. Never seed with the time.</dd></dl><details><summary>session_key.cpp: vulnerable vs secure</summary><div class="two"><div><b>Vulnerable</b><pre>#include &lt;cstdlib&gt;
 #include &lt;ctime&gt;
 #include &lt;iostream&gt;
 #include &lt;string&gt;
@@ -31,8 +52,7 @@ int main() {                                // Flaw 2: predictable PRNG
   std::string k;
   for (int i = 0; i &lt; 32; i++) k += &quot;0123456789abcdef&quot;[rand() % 16];
   std::cout &lt;&lt; k &lt;&lt; &quot;\n&quot;;
-}
-</pre><b>Secure</b><pre>#include &lt;sys/random.h&gt;
+}</pre></div><div><b>Secure</b><pre>#include &lt;sys/random.h&gt;
 #include &lt;cstdio&gt;
 #include &lt;iostream&gt;
 #include &lt;string&gt;
@@ -42,8 +62,9 @@ int main() {                                // Fix 2: OS CSPRNG, 256-bit key
   std::string k;
   for (unsigned char c : b) { k += &quot;0123456789abcdef&quot;[c &gt;&gt; 4]; k += &quot;0123456789abcdef&quot;[c &amp; 15]; }
   std::cout &lt;&lt; k &lt;&lt; &quot;\n&quot;;
-}
-</pre></details></div><div class="card"><span>Flaw 3</span><h3>Resource Leaks</h3><p>close() was skipped when a read threw an exception.</p><p><b>Fix:</b> try-with-resources.</p><p><b>Result:</b> 200 failed reads: 200 handles left open before, 0 after.</p><iframe width="100%" height="200" src="https://www.youtube.com/embed/0zuNtTEbsSo" title="Flaw 3 video" allowfullscreen loading="lazy" style="border:0;border-radius:10px"></iframe><p><a href="https://youtu.be/0zuNtTEbsSo">Watch on YouTube</a></p><blockquote><b>Key lesson:</b> Let the language release resources on every exit path.</blockquote><details><summary>Code: InventoryDAO.java</summary><b>Vulnerable</b><pre>import java.io.*;
+}</pre></div></div></details></article><article class="card flaw"><div class="head"><span class="badge">Flaw 3</span><span class="pill">Error handling</span><span class="pill alt">Denial of Service</span></div><h3>Resource Leaks</h3>
+<div class="video"><iframe src="https://www.youtube.com/embed/0zuNtTEbsSo?rel=0" title="Flaw 3 demo video" allowfullscreen loading="lazy"></iframe></div><p class="small"><a href="https://youtu.be/0zuNtTEbsSo">Watch on YouTube</a></p>
+<dl><dt>Problem</dt><dd>close() was skipped when a read threw an exception.</dd><dt>Fix</dt><dd>try-with-resources, which closes the file on every exit path.</dd><dt>Result</dt><dd>200 failed reads left 200 handles open before the fix and 0 after.</dd><dt>Why it matters</dt><dd>Leaks only appear under errors and load, which is exactly when a system is already stressed.</dd><dt>General prevention</dt><dd>Use language-level resource management: try-with-resources in Java, RAII in C++, with in Python.</dd></dl><details><summary>InventoryDAO.java: vulnerable vs secure</summary><div class="two"><div><b>Vulnerable</b><pre>import java.io.*;
 public class InventoryDAO {                 // Flaw 3: resource leak
   public static String first(String path) throws IOException {
     try {
@@ -53,23 +74,22 @@ public class InventoryDAO {                 // Flaw 3: resource leak
       return line;
     } catch (IOException e) { throw e; }
   }
-}
-</pre><b>Secure</b><pre>import java.io.*;
+}</pre></div><div><b>Secure</b><pre>import java.io.*;
 public class InventoryDAO {                 // Fix 3: try-with-resources
   public static String first(String path) throws IOException {
     try (BufferedReader r = new BufferedReader(new FileReader(path))) {
       return r.readLine();                  // closed on every exit path
     }
   }
-}
-</pre></details></div><div class="card"><span>Flaw 4</span><h3>Command Injection</h3><p>Barcode text was concatenated into system().</p><p><b>Fix:</b> Whitelist and execl() without a shell.</p><p><b>Result:</b> The injected command ran before and was rejected after.</p><iframe width="100%" height="200" src="https://www.youtube.com/embed/e_2LHXL7Rww" title="Flaw 4 video" allowfullscreen loading="lazy" style="border:0;border-radius:10px"></iframe><p><a href="https://youtu.be/e_2LHXL7Rww">Watch on YouTube</a></p><blockquote><b>Key lesson:</b> Never build shell strings from user input.</blockquote><details><summary>Code: barcode.cpp</summary><b>Vulnerable</b><pre>#include &lt;cstdlib&gt;
+}</pre></div></div></details></article><article class="card flaw"><div class="head"><span class="badge">Flaw 4</span><span class="pill">Input validation</span><span class="pill alt">Elevation of Privilege</span></div><h3>Command Injection</h3>
+<div class="video"><iframe src="https://www.youtube.com/embed/e_2LHXL7Rww?rel=0" title="Flaw 4 demo video" allowfullscreen loading="lazy"></iframe></div><p class="small"><a href="https://youtu.be/e_2LHXL7Rww">Watch on YouTube</a></p>
+<dl><dt>Problem</dt><dd>Barcode text was concatenated into system().</dd><dt>Fix</dt><dd>Allow-list validation plus execl() with no shell.</dd><dt>Result</dt><dd>The injected command ran before the fix and was rejected after.</dd><dt>Why it matters</dt><dd>The shell turns a data field into code, so an attacker can run commands as the server.</dd><dt>General prevention</dt><dd>Never pass user data to a shell. Pass arguments as a list and validate with an allow-list.</dd></dl><details><summary>barcode.cpp: vulnerable vs secure</summary><div class="two"><div><b>Vulnerable</b><pre>#include &lt;cstdlib&gt;
 #include &lt;string&gt;
 int main(int argc, char** argv) {           // Flaw 4: command injection
   if (argc &lt; 2) return 2;
   std::string cmd = &quot;echo generate &quot; + std::string(argv[1]);
   return system(cmd.c_str());
-}
-</pre><b>Secure</b><pre>#include &lt;unistd.h&gt;
+}</pre></div><div><b>Secure</b><pre>#include &lt;unistd.h&gt;
 #include &lt;sys/wait.h&gt;
 #include &lt;iostream&gt;
 #include &lt;regex&gt;
@@ -85,16 +105,16 @@ int main(int argc, char** argv) {           // Fix 4: whitelist + no shell
   if (p == 0) { execl(&quot;/bin/echo&quot;, &quot;echo&quot;, &quot;generate&quot;, in.c_str(), (char*)nullptr); _exit(127); }
   int st = 0; waitpid(p, &amp;st, 0);
   return WIFEXITED(st) ? WEXITSTATUS(st) : 1;
-}
-</pre></details></div><div class="card"><span>Flaw 5</span><h3>Temp File Race (TOCTOU)</h3><p>A fixed file name in /tmp could be replaced by a symlink.</p><p><b>Fix:</b> mkstemp() with mode 0600.</p><p><b>Result:</b> A victim file was overwritten before; a new private file is created after.</p><iframe width="100%" height="200" src="https://www.youtube.com/embed/fPa3YjazWEY" title="Flaw 5 video" allowfullscreen loading="lazy" style="border:0;border-radius:10px"></iframe><p><a href="https://youtu.be/fPa3YjazWEY">Watch on YouTube</a></p><blockquote><b>Key lesson:</b> Create temporary files atomically with random names.</blockquote><details><summary>Code: export.cpp</summary><b>Vulnerable</b><pre>#include &lt;cstdio&gt;
+}</pre></div></div></details></article><article class="card flaw"><div class="head"><span class="badge">Flaw 5</span><span class="pill">File handling</span><span class="pill alt">Tampering</span></div><h3>Temp File Race (TOCTOU)</h3>
+<div class="video"><iframe src="https://www.youtube.com/embed/fPa3YjazWEY?rel=0" title="Flaw 5 demo video" allowfullscreen loading="lazy"></iframe></div><p class="small"><a href="https://youtu.be/fPa3YjazWEY">Watch on YouTube</a></p>
+<dl><dt>Problem</dt><dd>A fixed file name in /tmp could be replaced by a symlink.</dd><dt>Fix</dt><dd>mkstemp() with random names and mode 0600.</dd><dt>Result</dt><dd>A victim file was overwritten before the fix; a new private file is created after.</dd><dt>Why it matters</dt><dd>The gap between checking and using a file lets an attacker swap it for another.</dd><dt>General prevention</dt><dd>Create files atomically (O_EXCL, mkstemp), use private directories and least privilege.</dd></dl><details><summary>export.cpp: vulnerable vs secure</summary><div class="two"><div><b>Vulnerable</b><pre>#include &lt;cstdio&gt;
 int main(int argc, char** argv) {           // Flaws 3 + 5: static temp name, follows symlinks
   const char* path = argc &gt; 1 ? argv[1] : &quot;/tmp/inventory_export.tmp&quot;;
   FILE* f = fopen(path, &quot;w&quot;);
   if (!f) return 1;
   fputs(&quot;sku,qty\nA100,5\n&quot;, f);
   fclose(f);
-}
-</pre><b>Secure</b><pre>#include &lt;cstdlib&gt;
+}</pre></div><div><b>Secure</b><pre>#include &lt;cstdlib&gt;
 #include &lt;cstdio&gt;
 #include &lt;memory&gt;
 #include &lt;unistd.h&gt;
@@ -106,13 +126,13 @@ int main() {                                // Fixes 3 + 5: mkstemp + RAII
   if (!f) { close(fd); unlink(path); return 1; }
   if (fputs(&quot;sku,qty\nA100,5\n&quot;, f.get()) &lt; 0) { unlink(path); return 1; }
   puts(path);
-}
-</pre></details></div><div class="card"><span>Flaw 6</span><h3>Unauthenticated IoT Telemetry</h3><p>Any payload was accepted.</p><p><b>Fix:</b> HMAC-SHA256, timestamp window and replay check.</p><p><b>Result:</b> Unsigned 401, valid 200, replay 409.</p><iframe width="100%" height="200" src="https://www.youtube.com/embed/be0Q6oeIDrk" title="Flaw 6 video" allowfullscreen loading="lazy" style="border:0;border-radius:10px"></iframe><p><a href="https://youtu.be/be0Q6oeIDrk">Watch on YouTube</a></p><blockquote><b>Key lesson:</b> Every device message must prove who sent it.</blockquote><details><summary>Code: Telemetry.java</summary><b>Vulnerable</b><pre>public class Telemetry {                    // Flaw 6: no authentication
+}</pre></div></div></details></article><article class="card flaw"><div class="head"><span class="badge">Flaw 6</span><span class="pill">API security</span><span class="pill alt">Spoofing / Tampering</span></div><h3>Unauthenticated IoT Telemetry</h3>
+<div class="video"><iframe src="https://www.youtube.com/embed/be0Q6oeIDrk?rel=0" title="Flaw 6 demo video" allowfullscreen loading="lazy"></iframe></div><p class="small"><a href="https://youtu.be/be0Q6oeIDrk">Watch on YouTube</a></p>
+<dl><dt>Problem</dt><dd>Any payload was accepted.</dd><dt>Fix</dt><dd>HMAC-SHA256 signature, timestamp window and replay check.</dd><dt>Result</dt><dd>Unsigned, forged and tampered messages returned 401, a valid one 200 and a replay 409.</dd><dt>Why it matters</dt><dd>Without authentication anyone on the network can write fake stock data.</dd><dt>General prevention</dt><dd>Authenticate every device, sign messages with a timestamp, and use TLS with per-device keys.</dd></dl><details><summary>Telemetry.java: vulnerable vs secure</summary><div class="two"><div><b>Vulnerable</b><pre>public class Telemetry {                    // Flaw 6: no authentication
   public static int handle(String body, String signature, String timestamp) {
     return 200;                             // accepts anything
   }
-}
-</pre><b>Secure</b><pre>import javax.crypto.Mac;
+}</pre></div><div><b>Secure</b><pre>import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.security.MessageDigest;
 import java.util.*;
@@ -131,9 +151,163 @@ public class Telemetry {                    // Fix 6: HMAC-SHA256 + replay prote
     if (!MessageDigest.isEqual(sign(key, ts, body).getBytes(), sig.getBytes())) return 401;
     return seen.add(sig) ? 200 : 409;       // 409 = replayed message
   }
-}
-</pre></details></div></div>
-<h2 id="sast">SAST audit</h2><table><tr><th>Scan</th><th>Vulnerable</th><th>Secure</th></tr><tr><td>Semgrep, 5 custom rules</td><td>6</td><td>0</td></tr><tr><td>Semgrep, 113 community rules</td><td>0</td><td>0</td></tr><tr><td>Flawfinder (C/C++)</td><td>3</td><td>3, reviewed as false positives</td></tr></table>
-<p><a href="https://github.com/a211794-prog/tttn3133-logisupply-group4">Source code, rules and logs on GitHub</a></p>
-<h2 id="summary">Summary</h2><p>Validate input, avoid the shell, use the OS random generator, release resources automatically, create temporary files safely and authenticate every device. A clean generic scan alone did not show the code was safe.</p>
-<p><b>Skills:</b> Java, C++, Semgrep, Flawfinder, STRIDE, OWASP Top 10.</p><p><b>AI use:</b> AI (Claude by Anthropic) was used to draft the code, tests, report, slides and this page.</p></main></html>
+}</pre></div></div></details></article></div>
+<h2 id="sast">SAST audit</h2><div class="scroll"><table><tr><th>Scan</th><th>Vulnerable</th><th>Secure</th></tr><tr><td>Semgrep, 5 targeted rules</td><td>6 findings</td><td>0 findings</td></tr><tr><td>Semgrep, 113 community rules</td><td>0 findings</td><td>0 findings</td></tr><tr><td>Flawfinder (C/C++)</td><td>3 findings</td><td>3 findings, reviewed as false positives</td></tr></table></div>
+<p class="small">The targeted rules only look for the known patterns, so zero findings does not prove the code free of other defects.</p>
+<details><summary>View scan output</summary><pre>## semgrep vulnerable
+               
+               
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 6 files tracked by git with 5 Code rules:
+                                                                                                                        
+  Language   Rules   Files          Origin   Rules                                                                      
+ ──────────────────────────        ────────────────                                                                     
+  cpp            3       3          Custom       5                                                                      
+  java           2       3                                                                                              
+                                                                                                                        
+                   
+                   
+┌─────────────────┐
+│ 6 Code Findings │
+└─────────────────┘
+                                
+    vulnerable/InventoryDAO.java
+    ❯❱ reader-not-closed-safely
+          ❰❰ Blocking ❱❱
+          Use try-with-resources
+                                
+            5┆ BufferedReader r = new BufferedReader(new FileReader(path));
+                          
+    vulnerable/Search.java
+   ❯❯❱ redos-nested-quantifier
+          ❰❰ Blocking ❱❱
+          Nested quantifier regex
+                                 
+            3┆ static final Pattern SKU = Pattern.compile(&quot;^([a-zA-Z0-9]+)+$&quot;);
+                          
+    vulnerable/barcode.cpp
+   ❯❯❱ shell-exec
+          ❰❰ Blocking ❱❱
+          Shell command execution
+                                 
+            6┆ return system(cmd.c_str());
+                         
+    vulnerable/export.cpp
+    ❯❱ predictable-file-open
+          ❰❰ Blocking ❱❱
+          fopen follows symlinks
+                                
+            4┆ FILE* f = fopen(path, &quot;w&quot;);
+                              
+    vulnerable/session_key.cpp
+   ❯❯❱ weak-prng
+          ❰❰ Blocking ❱❱
+          rand/srand is predictable
+                                   
+            6┆ srand(time(NULL));
+            ⋮┆----------------------------------------
+            8┆ for (int i = 0; i &lt; 32; i++) k += &quot;0123456789abcdef&quot;[rand() % 16];
+
+                
+                
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ Scan completed successfully.
+ • Findings: 6 (6 blocking)
+ • Rules run: 5
+ • Targets scanned: 6
+ • Parsed lines: ~100.0%
+ • No ignore information available
+Ran 5 rules on 6 files: 6 findings.
+## flawfinder vulnerable
+vulnerable/barcode.cpp:6:  [4] (shell) system:
+  This causes a new program to execute and is difficult to use safely
+  (CWE-78). try using a library call that implements the same functionality
+  if available.
+vulnerable/session_key.cpp:6:  [3] (random) srand:
+  This function is not sufficiently random for security-related functions
+  such as key and nonce creation (CWE-327). Use a more secure technique for
+  acquiring random values.
+vulnerable/export.cpp:4:  [2] (misc) fopen:
+  Check when opening files - can an attacker redirect it (via symlinks),
+  force the opening of special file type (e.g., device files), move things
+  around to create a race condition, control its ancestors, or change its
+  contents? (CWE-362).
+## semgrep secure
+               
+               
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 6 files tracked by git with 5 Code rules:
+                                                                                                                        
+  Language   Rules   Files          Origin   Rules                                                                      
+ ──────────────────────────        ────────────────                                                                     
+  cpp            3       3          Custom       5                                                                      
+  java           2       3                                                                                              
+                                                                                                                        
+                
+                
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ Scan completed successfully.
+ • Findings: 0 (0 blocking)
+ • Rules run: 5
+ • Targets scanned: 6
+ • Parsed lines: ~100.0%
+ • No ignore information available
+Ran 5 rules on 6 files: 0 findings.
+## flawfinder secure
+secure/barcode.cpp:14:  [4] (shell) execl:
+  This causes a new program to execute and is difficult to use safely
+  (CWE-78). try using a library call that implements the same functionality
+  if available.
+secure/export.cpp:7:  [2] (tmpfile) mkstemp:
+  Potential for temporary file vulnerability in some circumstances. Some
+  older Unix-like systems create temp files with permission to write by all
+  by default, so be sure to set the umask to override this. Also, some older
+  Unix systems might fail to use O_EXCL when opening the file, so make sure
+  that O_EXCL is used by the library (CWE-377).
+secure/session_key.cpp:6:  [2] (buffer) char:
+  Statically-sized arrays can be improperly restricted, leading to potential
+  overflows or other issues (CWE-119!/CWE-120). Perform bounds checking, use
+  functions that limit length, or ensure that the size is larger than the
+  maximum possible length.</pre></details><details><summary>View test output</summary><pre>== 1 ReDoS
+vulnerable: valid=false ms=162
+ (exit 0)
+secure: valid=false ms=3
+== 2 PRNG (two runs in the same second)
+vulnerable:
+d1b287e53f9abbab21935a28863c8665
+d1b287e53f9abbab21935a28863c8665
+secure:
+20f2f9f106f0ae1208146371332514bf9f75e60fc5b4c7544a2ff53414b40206
+586e0c1f12e24f032265afe03fd97f6f4e95066b244d0e772a367626bc357660
+== 4 Injection
+vulnerable:
+generate 12345
+INJECTED
+secure:
+rejected: invalid barcode
+generate 12345
+== 5 TOCTOU
+vulnerable, victim now:
+sku,qty
+A100,5
+secure creates:
+-rw-------
+/tmp/inventory_export.yfq3pA
+== 6 Telemetry
+unsigned=401 forged=401 tampered=401 valid=200 replay=409
+== 3 Leak (forced read errors)
+vulnerable: leaked handles after 200 failed reads: 200
+secure: leaked handles after 200 failed reads: 0</pre></details>
+<h2 id="reflection">Reflection: what we learned</h2><div class="grid"><div class="card"><h3>Test the fix, don't assume it</h3><p>Our ReDoS sample did not freeze on JDK 21, which showed that the same code can behave differently on different runtimes. Measured results, such as 200 leaked handles dropping to 0, were far more convincing than describing the fix.</p></div><div class="card"><h3>Generic scanning is not enough</h3><p>113 community Semgrep rules found nothing in the vulnerable code, while five targeted rules found all six issues. A clean report only means the scanner knew what to look for.</p></div><div class="card"><h3>Fix the cause, not the symptom</h3><p>Command injection is solved by never giving user data to a shell, with the allow-list as a second layer. Temporary files are solved by creating them atomically, not by checking first and then opening.</p></div><div class="card"><h3>Secure code is layered</h3><p>Every fix pairs a prevention step with a safe default: fail closed on random-number errors, reject bad input before use, and treat every device message as untrusted until it is verified.</p></div></div>
+<div class="quote"><p>Secure programming is a habit applied at every point where data enters or leaves the system, not a step added at the end. Running the vulnerable and secure versions side by side made each fix concrete.</p></div>
+<h2 id="skills">Skills and tools</h2><p>Java, C++, Semgrep, Flawfinder, STRIDE threat modelling, OWASP Top 10, GitHub Pages.</p>
+<h2>Acknowledgements</h2><p>AI (Claude by Anthropic) was used to help draft the code, tests, report, slides and this page. References: OWASP Top 10 (2021), MITRE CWE, and the Seven Pernicious Kingdoms taxonomy.</p></main>
+<footer>TTTN3133 Secure Programming · Group 4, CIA's Finest · 2026</footer></html>
